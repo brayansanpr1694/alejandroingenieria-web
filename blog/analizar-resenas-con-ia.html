@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analizar reseñas con IA local y Python: guía desde cero · Alejandro Ingeniería</title>
+<meta name="description" content="Instala Project Apply IA, prepara un CSV, entiende el modelo, corrige predicciones y exporta un informe paso a paso.">
+<link rel="canonical" href="https://alejandroingenieria.me/blog/analizar-resenas-con-ia.html">
+<meta name="theme-color" content="#002451">
+<meta name="author" content="Brayan Alejandro Santamaría">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Alejandro Ingeniería">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Analizar reseñas con IA local y Python: guía desde cero · Alejandro Ingeniería">
+<meta property="og:description" content="Instala Project Apply IA, prepara un CSV, entiende el modelo, corrige predicciones y exporta un informe paso a paso.">
+<meta property="og:url" content="https://alejandroingenieria.me/blog/analizar-resenas-con-ia.html">
+<meta property="og:image" content="https://alejandroingenieria.me/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Analizar reseñas con IA local y Python: guía desde cero","description":"Instala Project Apply IA, prepara un CSV, entiende el modelo, corrige predicciones y exporta un informe paso a paso.","inLanguage":"es","image":"https://alejandroingenieria.me/assets/og.png","author":{"@type":"Person","name":"Brayan Alejandro Santamaría","url":"https://alejandroingenieria.me/"},"mainEntityOfPage":"https://alejandroingenieria.me/blog/analizar-resenas-con-ia.html"}</script>
+<style>html{scroll-padding-top:110px}.post h2,.post h3{scroll-margin-top:110px}.post a{overflow-wrap:anywhere}.post li{overflow-wrap:anywhere}.post pre{max-width:100%}.post details pre{white-space:pre;overflow:auto}.post nav{position:static;display:block}caption{text-align:left;padding:12px;font-weight:600}.post .note ol{margin-bottom:0}@media print{nav,footer,.post-cta{display:none}body,article.post{background:white;color:#111}article.post h2,article.post h3,article.post strong,article.post a{color:#111}article.post pre{background:#eee}article.post pre code{color:#111}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<nav aria-label="Principal">
+  <div class="nav-in">
+    <a class="brand" href="../" aria-label="Alejandro Ingeniería, inicio"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 4.5v4.5M20 4.5v4.5M25 4.5v4.5M15 31v4.5M20 31v4.5M25 31v4.5M4.5 15h4.5M4.5 20h4.5M4.5 25h4.5M31 15h4.5M31 20h4.5M31 25h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15.2 23.6l4.6-4.6 4.6-2.6M19.8 19v8M24.4 23.8V27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.2" cy="23.6" r="1.9" fill="#002451" stroke="currentColor" stroke-width="1.6"/><circle cx="24.4" cy="16.4" r="1.9" fill="#002451" stroke="currentColor" stroke-width="1.6"/><circle cx="24.4" cy="23.6" r="1.9" fill="#002451" stroke="currentColor" stroke-width="1.6"/></svg><span class="wm"><b>Alejandro</b><small>Ingeniería &amp; Sistemas</small></span></a>
+    <button class="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <div class="links" id="menu">
+      <a href="../#series">Series</a>
+      <a href="../blog/" aria-current="page">Blog</a>
+      <a href="../ruta/">Ruta</a>
+      <a href="../glosario/">Glosario</a>
+      <a href="../#colaboraciones">Colaboraciones</a>
+      <a href="../#quien">Quién soy</a>
+      <a class="pill" href="https://www.youtube.com/@alejandroingenieria?sub_confirmation=1" target="_blank" rel="noopener">Suscribirme</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+<div class="page-head">
+  <div class="crumbs"><a href="../">Inicio</a> / <a href="./">Blog</a> / Proyectos</div>
+  <h1>Analizar reseñas con IA local y Python: guía desde cero</h1>
+  <div class="post-meta"><span class="chip">Proyectos</span><span>Python · IA · Guía completa</span></div>
+</div>
+<article class="post">
+<p>Vas a convertir un archivo de comentarios en un informe que puedas revisar y explicar. Primero ejecutarás Project Apply IA en tu equipo; después comprobarás una predicción equivocada, la corregirás y conservarás tanto el resultado original como tu revisión.</p>
+<p>El proyecto está inspirado en el curso Cisco Apply AI: Analyze Customer Reviews. Es una práctica de portafolio con datos ficticios; aquí no entrenamos un modelo nuevo. Usamos uno existente y añadimos limpieza de datos, clasificación temática, revisión humana e informes.</p>
+<div class="note"><strong>Al terminar tendrás:</strong> el panel local funcionando, un CSV con etiquetas originales y revisadas, un informe en Markdown y una comprobación de que tus correcciones sobreviven al volver a abrir el archivo.</div>
+<p><a href="https://github.com/brayansanpr1694/Project-Apply-IA">Código y README</a> · <a href="https://github.com/brayansanpr1694/Project-Apply-IA/archive/refs/heads/main.zip">Descargar el proyecto ZIP</a> · <a href="https://raw.githubusercontent.com/brayansanpr1694/Project-Apply-IA/main/ejemplos/resenas.csv">CSV de ejemplo</a> · <a href="https://github.com/brayansanpr1694/Project-Apply-IA/blob/main/ejemplos/informe.md">Informe de referencia</a></p>
+<nav aria-label="Contenido de la guía" class="note b"><strong>Contenido</strong><ol>
+<li><a href="#conceptos">Qué hace cada parte</a></li><li><a href="#requisitos">Requisitos y descarga</a></li><li><a href="#instalar">Instalación explicada</a></li><li><a href="#panel">Abrir y cerrar el panel</a></li><li><a href="#csv">Preparar el CSV</a></li><li><a href="#analizar">Analizar e interpretar</a></li><li><a href="#revisar">Corregir una predicción</a></li><li><a href="#exportar">Exportar y continuar otro día</a></li><li><a href="#terminal">Hacerlo desde la terminal</a></li><li><a href="#codigo">Recorrer el código</a></li><li><a href="#pruebas">Comprobar el resultado</a></li><li><a href="#errores">Resolver problemas</a></li><li><a href="#video">Preparar la demostración</a></li></ol></nav>
+<h2 id="conceptos">1. Qué hace cada parte</h2>
+<p><strong>CSV</strong> significa valores separados por comas. Es una tabla de texto que puedes abrir con una hoja de cálculo. <strong>Python</strong> ejecuta el programa. El <strong>entorno virtual</strong> guarda las dependencias de este proyecto separadas de las de otros trabajos. El <strong>navegador</strong> muestra los controles y envía las operaciones al servidor Python que corre en tu equipo.</p>
+<pre aria-label="Flujo del proyecto"><code>CSV de comentarios
+  → limpieza de vacíos y duplicados
+  → temas por vocabulario + sentimiento con BERT
+  → revisión de una persona
+  → CSV revisable e informe Markdown</code></pre>
+<p><strong>Clasificar temas y estimar sentimiento son tareas distintas.</strong> Los temas salen de palabras o expresiones: envío, precio, atención… BERT estima el sentimiento de la reseña completa. Una reseña que hable bien del precio y mal de la entrega puede tener varios temas, pero una sola etiqueta de sentimiento.</p>
+<p>El modelo se descarga de Hugging Face y se ejecuta con ONNX Runtime en CPU. Esta implementación no necesita una suscripción a ChatGPT ni una clave de API. Tampoco envía las reseñas a una API de clasificación. Sí requiere conexión para instalar paquetes y descargar los archivos del modelo la primera vez.</p>
+<h2 id="requisitos">2. Requisitos y descarga</h2>
+<ul><li>Un computador con Python <strong>3.11 a 3.13 de 64 bits</strong>, conforme al rango indicado por el proyecto. No elijas una versión posterior solo porque sea la más reciente: las dependencias están fijadas.</li><li>PowerShell en Windows o una terminal en macOS/Linux, un navegador y conexión para la instalación inicial.</li><li>Espacio para el entorno y el modelo: la descarga del modelo cuantizado ronda 170 MB, además de las dependencias y sus cachés. El rendimiento depende del equipo y del número de comentarios.</li></ul>
+<p>Descarga Python desde <a href="https://www.python.org/downloads/">su sitio oficial</a>. Después abre una terminal y comprueba la versión:</p>
+<pre><code>python --version
+python -c "import struct; print(struct.calcsize('P') * 8)"</code></pre>
+<p>El primer comando debe indicar una versión del rango anterior y el segundo <code>64</code>. En Windows también puedes probar <code>py -3.13 --version</code> si tienes el lanzador. En macOS/Linux normalmente usarás <code>python3</code>.</p>
+<p>En <a href="https://github.com/brayansanpr1694/Project-Apply-IA">GitHub</a>, elige <strong>Code → Download ZIP</strong>, descomprime el archivo y abre la carpeta que contiene <code>README.md</code>, <code>requirements.txt</code> y <code>apply_ia</code>. En el Explorador de Windows puedes usar el menú contextual de esa carpeta para abrir una terminal. Comprueba con <code>Get-ChildItem</code> que ves esos archivos.</p>
+<details><summary>Alternativa si ya tienes Git instalado</summary><pre><code>git clone https://github.com/brayansanpr1694/Project-Apply-IA.git
+cd Project-Apply-IA</code></pre><p><code>clone</code> descarga el historial y el código; <code>cd</code> cambia la carpeta de trabajo. La descarga ZIP funciona sin instalar Git.</p></details>
+<h2 id="instalar">3. Instalación explicada</h2>
+<p>Ejecuta un comando a la vez desde la carpeta del proyecto. Espera a que termine antes de pasar al siguiente. En Windows:</p>
+<pre><code>python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt</code></pre>
+<p><code>-m venv</code> le pide a Python crear un entorno virtual; <code>.venv</code> es el nombre de la carpeta. El segundo comando llama directamente al Python de ese entorno. <code>-m pip install</code> instala paquetes y <code>-r requirements.txt</code> lee los nombres y versiones del archivo.</p>
+<p>No necesitas activar el entorno: todos los comandos de esta guía usan su ejecutable explícitamente. Esto también evita depender de la política de ejecución de <code>Activate.ps1</code>. Si usaste <code>py -3.13</code> para elegir versión, crea el entorno con <code>py -3.13 -m venv .venv</code>.</p>
+<div class="tbl"><table><caption>Dependencias del proyecto y su función</caption><thead><tr><th>Paquete</th><th>Para qué sirve</th></tr></thead><tbody><tr><td>huggingface-hub</td><td>Descargar y recuperar de caché los archivos del modelo.</td></tr><tr><td>tokenizers</td><td>Convertir el texto en las unidades y números que recibe BERT.</td></tr><tr><td>onnxruntime</td><td>Ejecutar el modelo cuantizado en el procesador.</td></tr><tr><td>numpy</td><td>Organizar entradas numéricas y calcular las probabilidades.</td></tr></tbody></table></div>
+<details><summary>Comandos equivalentes para macOS/Linux</summary><pre><code>python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m apply_ia interfaz</code></pre><p>Si el sistema informa que falta el módulo <code>venv</code>, instala el componente correspondiente mediante las instrucciones de tu distribución. En los pasos siguientes sustituye <code>.\.venv\Scripts\python.exe</code> por <code>.venv/bin/python</code>.</p></details>
+<p>Puedes ampliar cómo se aíslan los paquetes en la <a href="https://docs.python.org/3/library/venv.html">documentación oficial de venv</a>.</p>
+<h2 id="panel">4. Abrir y cerrar el panel</h2>
+<pre><code>.\.venv\Scripts\python.exe -m apply_ia interfaz</code></pre>
+<p><code>-m apply_ia</code> ejecuta el paquete del repositorio y <code>interfaz</code> elige el modo gráfico. La terminal muestra <code>Panel de reseñas en http://127.0.0.1:8765</code> y el programa intenta abrir el navegador. Si no aparece la pestaña, copia esa dirección en la barra del navegador.</p>
+<p><code>127.0.0.1</code> es la dirección de tu propio equipo y <code>8765</code> el puerto donde escucha el programa. La web de esta guía explica el proyecto; el panel de análisis se ejecuta en tu computador. Mantén abierta la terminal mientras trabajas.</p>
+<p>Para detenerlo, vuelve a la terminal y pulsa <strong>Ctrl+C</strong>. Para reabrirlo otro día, entra de nuevo en la carpeta y repite únicamente el comando de inicio. Antes de cerrar o recargar la pestaña, descarga el CSV: las revisiones del panel están en memoria y no son una base de datos persistente.</p>
+<h2 id="csv">5. Preparar los datos</h2>
+<p>Primero usa el ejemplo incluido. Tiene 24 filas de datos: una está vacía y otra repite un comentario. El programa debe conservar <strong>22 reseñas</strong>. El encabezado se llama <code>resena</code>. Un archivo mínimo sería:</p>
+<pre><code>resena
+"El envío llegó tarde, pero la calidad es buena."
+"La devolución fue fácil y recibí el reembolso el mismo día."
+"Funciona como esperaba, sin nada especial."</code></pre>
+<p>Las comillas mantienen una coma dentro de la misma celda. Guarda como <strong>CSV UTF-8</strong>, con encabezado y una reseña por fila; el lector admite coma o punto y coma como separador. Desde Excel elige el tipo CSV UTF-8; desde Google Forms exporta las respuestas como CSV y selecciona en el panel la columna de la pregunta abierta.</p>
+<p>La carga para un análisis nuevo admite hasta 5 MB. El programa elimina comentarios vacíos y duplicados al normalizar mayúsculas y espacios, conservando la primera aparición. Los identificadores reflejan la posición de entrada: pueden quedar saltos como R003 seguido de R005. No representan una fila perdida por error.</p>
+<p>Para practicar, usa datos ficticios. Si preparas un caso real, retira nombres, teléfonos y otros datos que no necesites antes de compartir sus archivos o capturas.</p>
+<h2 id="analizar">6. Analizar e interpretar el resultado</h2>
+<ol><li>Pulsa <strong>Analizar archivo de ejemplo</strong>. La primera ejecución puede tardar mientras descarga y carga el modelo. Las siguientes reutilizan los archivos locales.</li><li>En Resultados comprueba las 22 reseñas, una duplicada y una vacía omitidas.</li><li>Explora los filtros de tema, sentimiento y estado. Los filtros sirven para encontrar reseñas; no sustituyen marcar una fila como excluida. La exportación toma el conjunto de revisiones del panel.</li><li>Lee varios comentarios completos antes de aceptar las etiquetas.</li></ol>
+<p>Para cargar otro archivo, usa el selector de CSV, elige la columna de comentarios y pulsa <strong>Analizar reseñas</strong>. Una columna numérica de calificación no reemplaza el texto de la reseña.</p>
+<h3>Cómo se obtiene el sentimiento</h3>
+<p>El proyecto usa la <a href="https://huggingface.co/Xenova/bert-base-multilingual-uncased-sentiment">versión ONNX de Xenova</a> del modelo <a href="https://huggingface.co/nlptown/bert-base-multilingual-uncased-sentiment">multilingüe de NLP Town</a>. En el código se fija una revisión del modelo para reproducir la ejecución. Se agrupan las probabilidades de cinco estrellas: 1–2 como negativo, 3 como intermedio y 4–5 como positivo. Se elige el grupo con mayor suma.</p>
+<p>Por ejemplo, probabilidades <code>0.10, 0.20, 0.15, 0.30, 0.25</code> producen negativo <code>0.30</code>, intermedio <code>0.15</code> y positivo <code>0.55</code>: gana positivo. Ese 55 % es una puntuación del modelo, no una medición de exactitud ni una garantía. El texto que supere 512 tokens se trunca; un token no equivale necesariamente a una palabra.</p>
+<h3>Temas y motivos de revisión</h3>
+<p>El vocabulario reconoce Envío y Embalaje (Logística), Calidad y Precio (Producto), Atención y Devoluciones (Servicio). Si no encuentra coincidencias asigna Sin tema. Por eso no debes sumar las menciones de todos los temas esperando obtener el total de reseñas: una misma fila puede contarse en varios.</p>
+<p>El programa señala motivos de revisión si no detecta tema, encuentra varios o el sentimiento es intermedio o tiene puntuación menor del 70 %. Son reglas para priorizar la lectura. Incluso una predicción con puntuación alta puede necesitar una corrección.</p>
+<h2 id="revisar">7. Corregir una predicción y conservar su origen</h2>
+<ol><li>Busca <code>R016</code> en <strong>Buscar reseñas</strong> y pulsa <strong>Revisar</strong>.</li><li>Lee: «La devolución fue fácil y recibí el reembolso el mismo día». En la demo registrada el modelo la clasificó como negativa, aunque expresa una experiencia favorable.</li><li>Conserva <strong>Devoluciones</strong>, cambia el sentimiento a <strong>Positivo</strong> y el estado a <strong>Validada</strong>.</li><li>Pulsa <strong>Guardar revisión</strong>, borra el filtro de búsqueda y compara los totales.</li></ol>
+<div class="tbl"><table><caption>Resultado registrado al corregir únicamente R016</caption><thead><tr><th>Momento</th><th>Negativas</th><th>Intermedias</th><th>Positivas</th><th>Validadas</th></tr></thead><tbody><tr><td>Antes</td><td>13</td><td>2</td><td>7</td><td>0</td></tr><tr><td>Después</td><td>12</td><td>2</td><td>8</td><td>1</td></tr></tbody></table></div>
+<p>Si obtienes otros valores, registra los tuyos y comprueba el archivo, la versión del código y si ya habías corregido otras filas. No ajustes las etiquetas para forzar esta tabla. La comprobación central es que tu corrección cambia el conteo correspondiente y conserva la predicción original.</p>
+<p><strong>Pendiente</strong> indica una reseña aún no validada; sigue incluida en el informe. <strong>Validada</strong> registra tu revisión. <strong>Excluir</strong> retira la fila de los totales activos, por ejemplo si el comentario no corresponde al caso. Corregir una etiqueta no reentrena BERT: se guarda tu decisión para ese registro.</p>
+<h2 id="exportar">8. Exportar y continuar otro día</h2>
+<ol><li>Pulsa <strong>Descargar CSV</strong> y guarda <code>resenas-revisadas.csv</code>. Es tu archivo para continuar trabajando.</li><li>Pulsa <strong>Descargar informe</strong> y guarda <code>informe.md</code>. Markdown es texto con marcas para títulos y tablas; puedes leerlo en un editor o un visor Markdown.</li><li>En el CSV, comprueba que R016 tiene <code>sentimiento=positivo</code>, <code>sentimiento_modelo=negativo</code> y <code>estado=validada</code>, si seguiste la demo descrita.</li><li>Vuelve a seleccionar ese CSV en el panel y pulsa <strong>Abrir revisiones</strong>. Confirma que la corrección y el estado siguen presentes.</li></ol>
+<div class="tbl"><table><caption>Qué significa cada columna exportada</caption><thead><tr><th>Columna</th><th>Contenido</th></tr></thead><tbody><tr><td>id / resena</td><td>Identificador estable y comentario.</td></tr><tr><td>temas</td><td>Etiquetas separadas por <code>|</code>.</td></tr><tr><td>sentimiento</td><td>Clasificación vigente, incluida tu corrección.</td></tr><tr><td>sentimiento_modelo</td><td>Predicción original conservada.</td></tr><tr><td>puntuacion_modelo</td><td>Puntuación original del grupo elegido.</td></tr><tr><td>motivo_revision</td><td>Señales automáticas que ayudaron a priorizar la revisión.</td></tr><tr><td>estado</td><td>pendiente, validada o excluir.</td></tr></tbody></table></div>
+<p>El CSV exportado usa punto y coma y codificación UTF-8. Si lo editas manualmente, conserva los encabezados e identificadores y usa las etiquetas admitidas. El programa protege el texto que podría interpretarse como fórmula de una hoja de cálculo añadiendo un apóstrofo; al reabrirlo restaura el contenido.</p>
+<p>El informe resume las reseñas incluidas, excluidas y pendientes, agrupa menciones y propone hasta tres prioridades basadas en las reseñas negativas. Las recomendaciones proceden de reglas por tema, acompañadas de citas: léelas antes de decidir una acción. El <a href="https://github.com/brayansanpr1694/Project-Apply-IA/blob/main/ejemplos/informe.md">informe de referencia</a> incluye tres revisiones simuladas y puede diferir de tu ejercicio si corregiste solamente R016.</p>
+<h2 id="terminal">9. Ejecutar el mismo flujo desde la terminal</h2>
+<p>Úsalo si quieres procesar archivos sin abrir el panel. Desde la carpeta del proyecto:</p>
+<pre><code>.\.venv\Scripts\python.exe -m apply_ia analizar ejemplos/resenas.csv
+.\.venv\Scripts\python.exe -m apply_ia resumir salidas/resenas_revisables.csv</code></pre>
+<p><code>analizar</code> limpia y clasifica el archivo de entrada y crea <code>salidas/resenas_revisables.csv</code>. Abre ese CSV y corrige las etiquetas antes de ejecutar <code>resumir</code>; este segundo comando crea <code>salidas/informe.md</code> sin volver a ejecutar el modelo.</p>
+<pre><code>.\.venv\Scripts\python.exe -m apply_ia analizar mis-datos.csv --columna comentario --salida salidas/mi-revision.csv
+.\.venv\Scripts\python.exe -m apply_ia resumir salidas/mi-revision.csv --salida salidas/mi-informe.md</code></pre>
+<p><code>--columna</code> indica el encabezado que contiene el texto y <code>--salida</code> el archivo de destino. Si la ruta tiene espacios, enciérrala entre comillas. Usa salidas distintas o guarda copias: repetir el análisis sobre la misma ruta reemplaza su resultado anterior.</p>
+<h2 id="codigo">10. Recorrer el código y entender su diseño</h2>
+<ul><li><code>apply_ia/__main__.py</code>: interpreta los comandos analizar, resumir e interfaz.</li><li><code>reviews.py</code>: lee CSV, limpia filas, identifica temas y valida las revisiones. Separa <code>sentiment</code> de <code>model_sentiment</code> para conservar el origen.</li><li><code>sentiment.py</code>: carga el tokenizador y el modelo cuantizado, procesa lotes de hasta 16 reseñas y agrupa las probabilidades.</li><li><code>report.py</code>: cuenta etiquetas vigentes, excluye filas marcadas y prepara tablas, prioridades y citas.</li><li><code>web.py</code>: sirve el panel en la dirección local y expone las operaciones de análisis, reapertura y exportación.</li><li><code>web/index.html</code>, <code>app.js</code> y <code>app.css</code>: estructura, interacción y presentación del navegador.</li><li><code>tests/test_pipeline.py</code>: comprueba reglas de datos y generación del informe sin descargar el modelo.</li></ul>
+<p>Esta separación permite probar la limpieza y el informe de forma independiente de la inferencia. El proyecto no mide sentimiento por aspecto, no descubre automáticamente temas nuevos y no demuestra la exactitud del modelo en tu negocio. Para evaluar eso necesitarías un conjunto representativo etiquetado por personas y métricas sobre esas etiquetas.</p>
+<h2 id="pruebas">11. Comprobar que terminaste</h2>
+<pre><code>.\.venv\Scripts\python.exe -m unittest discover -s tests</code></pre>
+<p>La versión revisada del proyecto contiene seis pruebas y debe finalizar con <code>OK</code>. Estas pruebas no evalúan la calidad de las predicciones de BERT ni sustituyen la demostración del panel.</p>
+<ul><li>El archivo de ejemplo produce 22 reseñas tras omitir la vacía y la duplicada.</li><li>Una corrección se refleja en los totales y conserva la predicción original en el CSV.</li><li>Al reabrir el CSV se mantienen las etiquetas y los estados.</li><li>Una reseña marcada Excluir deja de contar entre las incluidas.</li><li>El informe identifica las revisiones pendientes y permite contrastar sus recomendaciones con citas.</li></ul>
+<h2 id="errores">12. Problemas habituales</h2>
+<div class="tbl"><table><caption>Diagnóstico por síntoma</caption><thead><tr><th>Qué ocurre</th><th>Qué comprobar</th></tr></thead><tbody>
+<tr><td>Python no se reconoce o se abre la tienda</td><td>Comprueba la instalación oficial y vuelve a abrir la terminal. Prueba el lanzador <code>py -3.13</code> si está disponible.</td></tr>
+<tr><td>No module named apply_ia</td><td>Estás fuera de la carpeta raíz. Entra donde están requirements.txt y apply_ia y repite el comando.</td></tr>
+<tr><td>Falla la instalación de paquetes</td><td>Confirma Python de 64 bits, versión 3.11–3.13, conexión y uso del ejecutable de .venv. Guarda el mensaje exacto antes de cambiar versiones.</td></tr>
+<tr><td>La página no abre</td><td>La terminal debe seguir ejecutando el servidor. Usa la URL que imprimió. Si el puerto está ocupado inicia <code>interfaz --puerto 8766</code> y abre la nueva URL.</td></tr>
+<tr><td>El modelo no pudo ejecutarse</td><td>Revisa que terminó la instalación y que la descarga inicial puede acceder a Hugging Face. Reintenta primero con el ejemplo. La primera ejecución necesita sus archivos completos.</td></tr>
+<tr><td>Acentos dañados o error de codificación</td><td>Vuelve a guardar el archivo como CSV UTF-8.</td></tr>
+<tr><td>Columna inexistente o cantidad de columnas inesperada</td><td>Revisa el encabezado, el separador y las comillas alrededor de textos con comas. Selecciona la columna correcta.</td></tr>
+<tr><td>Archivo mayor de 5 MB</td><td>Divide los comentarios en lotes y conserva las salidas por separado. No confundas varios informes parciales con uno consolidado.</td></tr>
+<tr><td>La etiqueta parece equivocada</td><td>Lee la reseña completa y corrígela. Si es larga, recuerda el límite de 512 tokens. La puntuación no garantiza que sea correcta.</td></tr>
+<tr><td>Las correcciones desaparecieron al recargar</td><td>Reabre el CSV que descargaste antes de recargar. Si no lo exportaste, la sesión del navegador no conserva ese trabajo.</td></tr>
+</tbody></table></div>
+<h2 id="video">13. Preparar la demostración y el siguiente proyecto</h2>
+<ol><li>Muestra la pregunta: ¿qué ocurre cuando una IA interpreta mal una devolución resuelta?</li><li>Abre el ejemplo, explica la limpieza de 24 filas a 22 reseñas y localiza R016.</li><li>Lee el texto, corrige el sentimiento y muestra el cambio en los totales.</li><li>Exporta, señala las dos columnas de sentimiento y reabre el archivo.</li><li>Cierra con el límite observado: una predicción requiere revisión y la corrección no reentrena el modelo.</li></ol>
+<p>La guía queda disponible para acompañar la grabación. El enlace al video se añadirá cuando exista una publicación. Puedes continuar con el <a href="laboratorio-noc-dos-sedes.html">laboratorio NOC de dos sedes en Packet Tracer</a> y repasar antes <a href="vlsm-paso-a-paso.html">VLSM paso a paso</a>.</p>
+
+</article>
+
+<div class="post-cta">
+  <div class="box">
+    <div><h3>Más proyectos de Alejandro Ingeniería</h3><p>Encuentra demostraciones y explicaciones de redes, sistemas y programación.</p></div>
+    <a class="btn y" href="https://www.youtube.com/@alejandroingenieria" target="_blank" rel="noopener">Ver el canal</a>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="foot">
+    <div>© <span data-year>2026</span> Alejandro Ingeniería · Bucaramanga, Colombia</div>
+    <div class="cols">
+      <a href="../blog/">Blog</a>
+      <a href="../ruta/">Ruta de estudio</a>
+      <a href="../glosario/">Glosario</a>
+      <a href="mailto:contacto@alejandroingenieria.me">contacto@alejandroingenieria.me</a>
+    </div>
+  </div>
+</footer>
+<script src="../assets/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio NOC de dos sedes: VLAN, VLSM y diagnóstico · Alejandro Ingeniería</title>
+<meta name="description" content="Construye una red de dos sedes en Packet Tracer con VLAN, DHCP y rutas estáticas; diagnostica tres fallos y registra la recuperación.">
+<link rel="canonical" href="https://alejandroingenieria.me/blog/laboratorio-noc-dos-sedes.html">
+<meta name="theme-color" content="#002451">
+<meta name="author" content="Brayan Alejandro Santamaría">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Alejandro Ingeniería">
+<meta property="og:locale" content="es_CO">
+<meta property="og:title" content="Laboratorio NOC de dos sedes: VLAN, VLSM y diagnóstico · Alejandro Ingeniería">
+<meta property="og:description" content="Construye una red de dos sedes en Packet Tracer con VLAN, DHCP y rutas estáticas; diagnostica tres fallos y registra la recuperación.">
+<meta property="og:url" content="https://alejandroingenieria.me/blog/laboratorio-noc-dos-sedes.html">
+<meta property="og:image" content="https://alejandroingenieria.me/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/style.css">
+<script>document.documentElement.classList.add("js")</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Laboratorio NOC de dos sedes: VLAN, VLSM y diagnóstico","description":"Construye una red de dos sedes en Packet Tracer con VLAN, DHCP y rutas estáticas; diagnostica tres fallos y registra la recuperación.","inLanguage":"es","image":"https://alejandroingenieria.me/assets/og.png","author":{"@type":"Person","name":"Brayan Alejandro Santamaría","url":"https://alejandroingenieria.me/"},"mainEntityOfPage":"https://alejandroingenieria.me/blog/laboratorio-noc-dos-sedes.html"}</script>
+<style>html{scroll-padding-top:110px}.post h2,.post h3{scroll-margin-top:110px}.post a{overflow-wrap:anywhere}.post li{overflow-wrap:anywhere}.post pre{max-width:100%}.post details pre{white-space:pre;overflow:auto}.post nav{position:static;display:block}caption{text-align:left;padding:12px;font-weight:600}.post .note ol{margin-bottom:0}@media print{nav,footer,.post-cta{display:none}body,article.post{background:white;color:#111}article.post h2,article.post h3,article.post strong,article.post a{color:#111}article.post pre{background:#eee}article.post pre code{color:#111}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<nav aria-label="Principal">
+  <div class="nav-in">
+    <a class="brand" href="../" aria-label="Alejandro Ingeniería, inicio"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="9" width="22" height="22" rx="3.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 4.5v4.5M20 4.5v4.5M25 4.5v4.5M15 31v4.5M20 31v4.5M25 31v4.5M4.5 15h4.5M4.5 20h4.5M4.5 25h4.5M31 15h4.5M31 20h4.5M31 25h4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M15.2 23.6l4.6-4.6 4.6-2.6M19.8 19v8M24.4 23.8V27" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="15.2" cy="23.6" r="1.9" fill="#002451" stroke="currentColor" stroke-width="1.6"/><circle cx="24.4" cy="16.4" r="1.9" fill="#002451" stroke="currentColor" stroke-width="1.6"/><circle cx="24.4" cy="23.6" r="1.9" fill="#002451" stroke="currentColor" stroke-width="1.6"/></svg><span class="wm"><b>Alejandro</b><small>Ingeniería &amp; Sistemas</small></span></a>
+    <button class="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+    <div class="links" id="menu">
+      <a href="../#series">Series</a>
+      <a href="../blog/" aria-current="page">Blog</a>
+      <a href="../ruta/">Ruta</a>
+      <a href="../glosario/">Glosario</a>
+      <a href="../#colaboraciones">Colaboraciones</a>
+      <a href="../#quien">Quién soy</a>
+      <a class="pill" href="https://www.youtube.com/@alejandroingenieria?sub_confirmation=1" target="_blank" rel="noopener">Suscribirme</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+<div class="page-head">
+  <div class="crumbs"><a href="../">Inicio</a> / <a href="./">Blog</a> / Proyectos</div>
+  <h1>Laboratorio NOC de dos sedes: VLAN, VLSM y diagnóstico</h1>
+  <div class="post-meta"><span class="chip">Proyectos</span><span>Cisco · Redes · Laboratorio guiado</span></div>
+</div>
+<article class="post">
+<p>Vas a construir una red ficticia entre Bucaramanga y Floridablanca, separar Operaciones y Soporte mediante VLAN y comunicar las sedes con rutas estáticas. Después provocarás tres fallos, identificarás su causa y comprobarás la recuperación. Es una práctica de diagnóstico para un NOC, el centro que supervisa la operación de una red.</p>
+<div class="note"><strong>Estado del material:</strong> direccionamiento y configuraciones revisados por consistencia. El montaje y las pruebas en Packet Tracer siguen pendientes; los resultados descritos aquí son los esperados, no capturas de una ejecución. El paquete no incluye un archivo .pkt terminado.</div>
+<p><a href="../descargas/lab-noc-dos-sedes.zip" download>Descargar configuraciones y plantilla de evidencias</a> · <a href="vlsm-paso-a-paso.html">Repasar VLSM</a> · <a href="https://www.netacad.com/cisco-packet-tracer">Packet Tracer en Cisco</a></p>
+<nav class="note b" aria-label="Contenido del laboratorio"><strong>Contenido</strong><ol><li><a href="#conceptos">Conceptos y alcance</a></li><li><a href="#topologia">Equipos y cableado</a></li><li><a href="#direcciones">Direccionamiento VLSM</a></li><li><a href="#configurar">Configuración explicada</a></li><li><a href="#dhcp">Direcciones de los PC</a></li><li><a href="#validar">Pruebas de la red sana</a></li><li><a href="#fallos">Tres incidentes y recuperación</a></li><li><a href="#entrega">Evidencias y entrega</a></li></ol></nav>
+<h2 id="conceptos">1. Conceptos y alcance</h2>
+<p>Un <strong>switch</strong> conecta los equipos de una LAN. Una <strong>VLAN</strong> divide esa LAN en dominios de difusión separados. Un puerto <strong>access</strong> lleva la VLAN del PC; un puerto <strong>trunk</strong> transporta varias VLAN identificadas con etiquetas 802.1Q. Un <strong>router</strong> reenvía paquetes entre subredes.</p>
+<p><strong>Router-on-a-stick</strong> significa que una sola interfaz física del router tiene varias subinterfaces, una por VLAN. Cada subinterfaz será la puerta de enlace de su red. <strong>DHCP</strong> entrega automáticamente IP, máscara y puerta de enlace al PC. Una <strong>ruta estática</strong> indica al router qué vecino usar para alcanzar una red remota.</p>
+<p>La VLAN 10 de Bucaramanga y la VLAN 10 de Floridablanca tienen el mismo número, pero son redes distintas: no extendemos una VLAN entre sedes. La conexión entre routers representa la WAN. No hay Internet, DNS ni políticas de aislamiento mediante ACL en esta práctica. Las VLAN separan difusión; el router permite comunicación entre ellas con la configuración propuesta.</p>
+<h2 id="topologia">2. Crear el archivo y conectar los equipos</h2>
+<p>Abre Cisco Packet Tracer en vista <strong>Logical</strong> y modo <strong>Realtime</strong>. La base se preparó para la versión 8.2.2 instalada en el equipo. Si necesitas instalar o iniciar sesión, sigue el proceso oficial de Cisco. Crea un archivo nuevo con <strong>File → New</strong>.</p>
+<ol><li>En <strong>Network Devices → Routers</strong>, agrega dos <strong>1941</strong>. En Switches, dos <strong>2960-24TT</strong>. En End Devices, cuatro <strong>PC-PT</strong>.</li><li>Abre cada equipo y cambia su Display Name en Config para identificarlo según la tabla de cableado. El hostname de IOS se aplicará con los comandos.</li><li>Ubica Bucaramanga a la izquierda y Floridablanca a la derecha. Coloca los dos routers arriba, sus switches debajo y dos PC bajo cada switch.</li><li>Usa <strong>Connections</strong> (icono de rayo), selecciona el cable indicado, pulsa el primer equipo y su puerto y después el segundo y su puerto.</li></ol>
+<pre aria-label="Esquema lógico de la red"><code>PC-BGA-OPS ─┐                         ┌─ PC-FLO-OPS
+            SW-BGA ─ R-BGA ─ R-FLO ─ SW-FLO
+PC-BGA-SOP ─┘                         └─ PC-FLO-SOP</code></pre>
+<div class="tbl"><table><caption>Cableado exacto</caption><thead><tr><th>Origen</th><th>Destino</th><th>Cable</th></tr></thead><tbody><tr><td>R-BGA G0/1</td><td>R-FLO G0/1</td><td>Copper Cross-Over</td></tr><tr><td>R-BGA G0/0</td><td>SW-BGA G0/1</td><td>Copper Straight-Through</td></tr><tr><td>R-FLO G0/0</td><td>SW-FLO G0/1</td><td>Copper Straight-Through</td></tr><tr><td>SW-BGA F0/1</td><td>PC-BGA-OPS FastEthernet0</td><td>Directo</td></tr><tr><td>SW-BGA F0/2</td><td>PC-BGA-SOP FastEthernet0</td><td>Directo</td></tr><tr><td>SW-FLO F0/1</td><td>PC-FLO-OPS FastEthernet0</td><td>Directo</td></tr><tr><td>SW-FLO F0/2</td><td>PC-FLO-SOP FastEthernet0</td><td>Directo</td></tr></tbody></table></div>
+<p>Los puertos del router pueden aparecer rojos antes de configurarlos: vienen apagados administrativamente. Algunos puertos del switch tardan en pasar de ámbar a verde por Spanning Tree. No cambies cables solo por ese retraso inicial.</p>
+<h2 id="direcciones">3. Entender el direccionamiento VLSM</h2>
+<p>Partimos de <code>10.20.30.0/24</code>. VLSM asigna tamaños diferentes según la capacidad que necesita cada segmento. En estas redes IPv4 la capacidad útil es <code>2^(32 − prefijo) − 2</code>: se reserva una dirección de red y otra de broadcast. La puerta de enlace consume una de las direcciones útiles.</p>
+<div class="tbl"><table><caption>Plan de direcciones; el rango de hosts incluye la puerta de enlace</caption><thead><tr><th>Segmento</th><th>Red / máscara</th><th>Hosts útiles</th><th>Broadcast</th><th>Gateway</th><th>Rango DHCP</th></tr></thead><tbody>
+<tr><td>BGA Operaciones, VLAN 10</td><td>10.20.30.0/26<br>255.255.255.192</td><td>.1–.62 (62)</td><td>.63</td><td>.1</td><td>.10–.62</td></tr>
+<tr><td>BGA Soporte, VLAN 20</td><td>10.20.30.64/27<br>255.255.255.224</td><td>.65–.94 (30)</td><td>.95</td><td>.65</td><td>.74–.94</td></tr>
+<tr><td>FLO Operaciones, VLAN 10</td><td>10.20.30.96/27<br>255.255.255.224</td><td>.97–.126 (30)</td><td>.127</td><td>.97</td><td>.106–.126</td></tr>
+<tr><td>FLO Soporte, VLAN 20</td><td>10.20.30.128/28<br>255.255.255.240</td><td>.129–.142 (14)</td><td>.143</td><td>.129</td><td>.134–.142</td></tr>
+<tr><td>Enlace WAN</td><td>10.20.30.144/30<br>255.255.255.252</td><td>.145–.146 (2)</td><td>.147</td><td>No aplica</td><td>No aplica</td></tr>
+</tbody></table></div>
+<p>El prefijo /26 ocupa bloques de 64 direcciones; /27 de 32; /28 de 16 y /30 de 4. Por eso las redes empiezan en 0, 64, 96, 128 y 144: cada una continúa después del broadcast de la anterior. Quedan sin asignar las direcciones .148–.255 del bloque original. R-BGA usa .145 en la WAN y R-FLO .146.</p>
+<p>Las primeras direcciones de cada LAN se excluyen del DHCP para reservar el gateway y equipos que podrías configurar de forma estática. Por ejemplo, en BGA Operaciones se excluyen .1–.9: quedan .10–.62 para clientes.</p>
+<h2 id="configurar">4. Configurar los routers y switches</h2>
+<p>Descarga y descomprime el paquete. Contiene cuatro archivos de configuración con los nombres de los equipos. Úsalos sobre dispositivos nuevos: no son una migración para equipos con una configuración previa.</p>
+<ol><li>Abre R-BGA y entra en la pestaña <strong>CLI</strong>. Si pregunta por el initial configuration dialog responde <code>no</code> y pulsa Enter hasta ver el prompt <code>Router&gt;</code>.</li><li>Abre <code>R-BGA.txt</code> en un editor y copia todo. Usa la opción Paste de la CLI. Espera a que termine y revisa si aparece <code>Invalid input</code> u otro error.</li><li>Repite en R-FLO, SW-BGA y SW-FLO con sus archivos respectivos.</li><li>Desde el prompt <code>#</code> de cada dispositivo guarda con <code>copy running-config startup-config</code> y acepta el nombre predeterminado con Enter.</li></ol>
+<p><code>enable</code> pasa de <code>&gt;</code> al modo privilegiado <code>#</code>. <code>configure terminal</code> entra a la configuración global; <code>interface</code> selecciona un puerto o subinterfaz; <code>exit</code> sube un nivel y <code>end</code> vuelve al modo privilegiado. Si un comando falla, confirma el modo y el nombre de la interfaz antes de repetirlo.</p>
+<h3>Qué hacen los bloques de los routers</h3>
+<pre><code>interface GigabitEthernet0/0
+ no shutdown
+exit
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 10.20.30.1 255.255.255.192
+exit</code></pre>
+<p>La interfaz física G0/0 queda encendida. La subinterfaz G0/0.10 reconoce las tramas etiquetadas como VLAN 10 y tiene el gateway de Operaciones. G0/0.20 hace lo mismo para Soporte. La interfaz física no necesita una IP en esta topología.</p>
+<pre><code>ip dhcp excluded-address 10.20.30.1 10.20.30.9
+ip dhcp pool BGA-OPERACIONES
+ network 10.20.30.0 255.255.255.192
+ default-router 10.20.30.1
+exit
+ip route 10.20.30.96 255.255.255.224 10.20.30.146</code></pre>
+<p>El pool DHCP declara la red y el gateway de sus clientes. Como el router atiende cada LAN directamente, no hace falta un relay DHCP. La ruta estática tiene destino, máscara y siguiente salto: para llegar a FLO Operaciones, R-BGA entrega el paquete a .146. R-FLO necesita rutas de retorno hacia las dos redes de Bucaramanga.</p>
+<h3>Qué hacen los bloques de los switches</h3>
+<pre><code>vlan 10
+ name OPERACIONES
+exit
+interface GigabitEthernet0/1
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+exit
+interface FastEthernet0/1
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+exit</code></pre>
+<p>Se crea VLAN 10, el enlace hacia el router transporta VLAN 10 y 20 y el puerto del PC pertenece a una VLAN. PortFast acelera el paso a forwarding en ese puerto conectado a un equipo final; no lo aplicamos a enlaces entre switches. En el 2960 de esta práctica no añadas <code>switchport trunk encapsulation dot1q</code>: no necesita seleccionar otro tipo de encapsulación.</p>
+<details><summary>Configuración completa de R-BGA</summary><pre><code>enable
+configure terminal
+hostname R-BGA
+interface GigabitEthernet0/0
+ description TRONCAL-LAN
+ no shutdown
+exit
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 10.20.30.1 255.255.255.192
+exit
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 10.20.30.65 255.255.255.224
+exit
+interface GigabitEthernet0/1
+ description ENLACE-ENTRE-SEDES
+ ip address 10.20.30.145 255.255.255.252
+ no shutdown
+exit
+ip dhcp excluded-address 10.20.30.1 10.20.30.9
+ip dhcp excluded-address 10.20.30.65 10.20.30.73
+ip dhcp pool BGA-OPERACIONES
+ network 10.20.30.0 255.255.255.192
+ default-router 10.20.30.1
+exit
+ip dhcp pool BGA-SOPORTE
+ network 10.20.30.64 255.255.255.224
+ default-router 10.20.30.65
+exit
+ip route 10.20.30.96 255.255.255.224 10.20.30.146
+ip route 10.20.30.128 255.255.255.240 10.20.30.146
+end
+</code></pre></details>
+<details><summary>Configuración completa de R-FLO</summary><pre><code>enable
+configure terminal
+hostname R-FLO
+interface GigabitEthernet0/0
+ description TRONCAL-LAN
+ no shutdown
+exit
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 10.20.30.97 255.255.255.224
+exit
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 10.20.30.129 255.255.255.240
+exit
+interface GigabitEthernet0/1
+ description ENLACE-ENTRE-SEDES
+ ip address 10.20.30.146 255.255.255.252
+ no shutdown
+exit
+ip dhcp excluded-address 10.20.30.97 10.20.30.105
+ip dhcp excluded-address 10.20.30.129 10.20.30.133
+ip dhcp pool FLO-OPERACIONES
+ network 10.20.30.96 255.255.255.224
+ default-router 10.20.30.97
+exit
+ip dhcp pool FLO-SOPORTE
+ network 10.20.30.128 255.255.255.240
+ default-router 10.20.30.129
+exit
+ip route 10.20.30.0 255.255.255.192 10.20.30.145
+ip route 10.20.30.64 255.255.255.224 10.20.30.145
+end
+</code></pre></details>
+<details><summary>Configuración completa de SW-BGA</summary><pre><code>enable
+configure terminal
+hostname SW-BGA
+vlan 10
+ name OPERACIONES
+exit
+vlan 20
+ name SOPORTE
+exit
+interface GigabitEthernet0/1
+ description TRONCAL-AL-ROUTER
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ no shutdown
+exit
+interface FastEthernet0/1
+ description PC-OPERACIONES
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/2
+ description PC-SOPORTE
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+exit
+end
+</code></pre></details>
+<details><summary>Configuración completa de SW-FLO</summary><pre><code>enable
+configure terminal
+hostname SW-FLO
+vlan 10
+ name OPERACIONES
+exit
+vlan 20
+ name SOPORTE
+exit
+interface GigabitEthernet0/1
+ description TRONCAL-AL-ROUTER
+ switchport mode trunk
+ switchport trunk allowed vlan 10,20
+ no shutdown
+exit
+interface FastEthernet0/1
+ description PC-OPERACIONES
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+ no shutdown
+exit
+interface FastEthernet0/2
+ description PC-SOPORTE
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+ no shutdown
+exit
+end
+</code></pre></details>
+<h2 id="dhcp">5. Obtener la IP de cada PC</h2>
+<ol><li>Abre cada PC y selecciona <strong>Desktop → IP Configuration → DHCP</strong>.</li><li>Espera la respuesta y anota su IP, máscara y Default Gateway en <code>direccionamiento-observado.csv</code>.</li><li>Comprueba que la IP pertenece al rango DHCP del segmento correcto. No supongas que los PC recibirán siempre la primera dirección del rango.</li></ol>
+<p>Para consultar desde el PC abre <strong>Desktop → Command Prompt</strong> y ejecuta <code>ipconfig</code>. Si no recibe dirección, revisa el cable, la VLAN del puerto, la troncal, el estado de la subinterfaz y el pool. En el router <code>show ip dhcp binding</code> permite ver las concesiones.</p>
+<h2 id="validar">6. Verificar la red sana antes de romperla</h2>
+<p>Realiza estas pruebas y registra el resultado real en <code>evidencias.csv</code>. Si falla la base, corrígela antes de provocar incidentes.</p>
+<div class="tbl"><table><caption>Comprobaciones y resultados esperados</caption><thead><tr><th>Dónde</th><th>Comando o acción</th><th>Qué buscar</th></tr></thead><tbody>
+<tr><td>Cada switch</td><td>show vlan brief</td><td>F0/1 en VLAN 10 y F0/2 en VLAN 20. La troncal se revisa aparte.</td></tr>
+<tr><td>Cada switch</td><td>show interfaces trunk</td><td>G0/1 en trunk, con VLAN 10 y 20 permitidas y activas.</td></tr>
+<tr><td>Cada router</td><td>show ip interface brief</td><td>G0/0, G0/0.10, G0/0.20 y G0/1 up/up.</td></tr>
+<tr><td>Cada router</td><td>show ip route</td><td>Redes locales conectadas y dos rutas estáticas S hacia la otra sede.</td></tr>
+<tr><td>Cada router</td><td>show ip dhcp binding</td><td>Concesiones de los dos PC locales, después de solicitar DHCP.</td></tr>
+<tr><td>PC-BGA-OPS</td><td>ping 10.20.30.1</td><td>Respuesta del gateway local.</td></tr>
+<tr><td>PC-BGA-OPS</td><td>ping a la IP anotada de PC-BGA-SOP</td><td>Comunicación entre VLAN locales.</td></tr>
+<tr><td>PC-BGA-OPS</td><td>ping a las IP anotadas de PC-FLO-OPS y PC-FLO-SOP</td><td>Comunicación con ambas LAN remotas.</td></tr>
+<tr><td>PC-FLO-OPS y PC-FLO-SOP</td><td>ping a la IP anotada de PC-BGA-OPS</td><td>Comprobación de conectividad en dirección inversa.</td></tr>
+</tbody></table></div>
+<p>El primer ping puede perder un paquete mientras se resuelve ARP. Repítelo y evalúa la segunda serie completa. Pérdidas persistentes requieren diagnóstico. Un ping satisfactorio comprueba alcance ICMP, no que todos los servicios o políticas funcionen.</p>
+<p>En <strong>Simulation</strong> puedes filtrar ARP e ICMP, iniciar un ping y avanzar con Capture/Forward para seguir el recorrido. Vuelve a Realtime para continuar la práctica.</p>
+<p>Guarda <code>lab-noc-dos-sedes-base.pkt</code> con <strong>File → Save As</strong>. Crea una copia por incidente para conservar la red sana. Guardar el .pkt y copiar running-config a startup-config son operaciones distintas: haz ambas.</p>
+<h2 id="fallos">7. Provocar, diagnosticar y recuperar tres incidentes</h2>
+<p>Ejecuta un caso a la vez desde la base sana. No acumules fallos: de otro modo un síntoma puede tener más de una causa. Los comandos siguientes son para el simulador del laboratorio.</p>
+<h3>Incidente A: enlace WAN apagado</h3>
+<p>En R-BGA introduce:</p><pre><code>configure terminal
+interface GigabitEthernet0/1
+ shutdown
+end</code></pre>
+<p>Desde PC-BGA-OPS prueba el gateway local y un PC de Floridablanca. El gateway debe responder y el destino remoto fallar. En R-BGA ejecuta <code>show ip interface brief</code>: G0/1 debe mostrar <code>administratively down</code>. Esa palabra distingue un apagado por configuración de otros fallos físicos.</p>
+<pre><code>configure terminal
+interface GigabitEthernet0/1
+ no shutdown
+end</code></pre>
+<p>Espera up/up y repite los pings. El retorno de las respuestas remotas es la evidencia de recuperación. Anota el tiempo observado sin presentarlo como un SLA de una red real.</p>
+<h3>Incidente B: PC de Soporte en la VLAN equivocada</h3>
+<p>En SW-FLO asigna F0/2 por error a Operaciones:</p><pre><code>configure terminal
+interface FastEthernet0/2
+ switchport access vlan 10
+end</code></pre>
+<p>En PC-FLO-SOP vuelve a IP Configuration, selecciona Static y después DHCP para solicitar de nuevo una dirección. Si conserva la concesión, usa <code>ipconfig /release</code> y <code>ipconfig /renew</code> en su Command Prompt. Anota la IP y el gateway: se espera que pertenezcan a Operaciones (.106–.126 y gateway .97).</p>
+<p>El PC puede seguir haciendo ping: el indicio es que pertenece a la red equivocada, no necesariamente una pérdida total de conectividad. Usa <code>show vlan brief</code> en SW-FLO para confirmar F0/2 en VLAN 10.</p>
+<pre><code>configure terminal
+interface FastEthernet0/2
+ switchport access vlan 20
+end</code></pre>
+<p>Renueva otra vez DHCP y comprueba una dirección .134–.142 con gateway .129. Repite el ping desde Bucaramanga a la nueva IP de PC-FLO-SOP. Actualiza la dirección anotada: la anterior puede haber cambiado.</p>
+<h3>Incidente C: falta una ruta hacia Soporte de Floridablanca</h3>
+<p>En R-BGA elimina solamente la ruta indicada:</p><pre><code>configure terminal
+no ip route 10.20.30.128 255.255.255.240 10.20.30.146
+end</code></pre>
+<p>Desde PC-BGA-OPS prueba ambos PC de Floridablanca: Operaciones debe responder y Soporte fallar. El enlace WAN debe seguir up/up. En <code>show ip route</code> comprueba que falta 10.20.30.128/28, mientras existe la ruta a 10.20.30.96/27. Esto separa un fallo de alcance de una subred de una caída completa de sede.</p>
+<pre><code>configure terminal
+ip route 10.20.30.128 255.255.255.240 10.20.30.146
+end</code></pre>
+<p>Confirma la ruta S y repite ambos pings. Guarda la configuración restaurada. No atribuyas el fallo a DNS: estás probando direcciones IP y el laboratorio no usa un servidor DNS.</p>
+<h2 id="entrega">8. Evidencias, cierre de incidentes y entrega</h2>
+<p>En la plantilla de evidencias registra prueba, equipo, comando, resultado esperado, resultado observado, estado y archivo de captura. Las celdas de resultados observados se dejan vacías para completarlas durante la ejecución.</p>
+<ul><li><strong>Base:</strong> topología rotulada, IP de los cuatro PC, tablas de VLAN, troncales, interfaces y rutas.</li><li><strong>Por incidente:</strong> prueba antes del fallo, síntoma, comando que confirma la causa, cambio aplicado y prueba de recuperación.</li><li><strong>Entrega técnica:</strong> .pkt base, configuraciones, tabla VLSM y registro de evidencias.</li><li><strong>Publicación:</strong> guía, video y enlace al archivo .pkt después de probarlo. El ZIP actual contiene el material para montarlo.</li></ul>
+<p>Un cierre breve de ticket puede tener: impacto observado, alcance, causa confirmada, acción aplicada, validación y hora de recuperación. Si no ejecutaste una prueba, marca Pendiente. El laboratorio se considera terminado cuando los cuatro PC reciben las direcciones correctas, funcionan los pings base y se recuperan los tres incidentes con evidencias.</p>
+<h3>Guion de la demostración</h3>
+<p>Empieza mostrando una sede sin comunicación. Comprueba que el gateway local responde, identifica G0/1 apagada, reactívala y demuestra el ping remoto recuperado. Después explica el diseño, el caso de VLAN errónea y la ruta faltante. Termina enseñando el ticket y el archivo base guardado.</p>
+<p>Para ampliar conceptos consulta la documentación de Cisco sobre <a href="https://www.cisco.com/en/US/docs/ios/lanswitch/configuration/guide/lsw_cfg_vlan_encap.html">enrutamiento entre VLAN con 802.1Q</a>. También puedes volver al <a href="analizar-resenas-con-ia.html">proyecto anterior: análisis de reseñas con IA</a>.</p>
+
+</article>
+
+<div class="post-cta">
+  <div class="box">
+    <div><h3>Más proyectos de Alejandro Ingeniería</h3><p>Encuentra demostraciones y explicaciones de redes, sistemas y programación.</p></div>
+    <a class="btn y" href="https://www.youtube.com/@alejandroingenieria" target="_blank" rel="noopener">Ver el canal</a>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="foot">
+    <div>© <span data-year>2026</span> Alejandro Ingeniería · Bucaramanga, Colombia</div>
+    <div class="cols">
+      <a href="../blog/">Blog</a>
+      <a href="../ruta/">Ruta de estudio</a>
+      <a href="../glosario/">Glosario</a>
+      <a href="mailto:contacto@alejandroingenieria.me">contacto@alejandroingenieria.me</a>
+    </div>
+  </div>
+</footer>
+<script src="../assets/main.js"></script>
+</body>
+</html>
